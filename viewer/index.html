@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KIMA · План квартиры</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="print.css"></head>
+<body>
+<header><a class="brand" href="#">K<span>И</span>MA <small>ПЛАН КВАРТИРЫ</small></a><div class="project-status"><i></i><span id="save-status">Локальный проект</span></div><button id="import" class="quiet">Открыть JSON</button><button id="save" class="primary">Сохранить проект ↗</button><input id="file" type="file" accept=".json" hidden></header>
+<div class="workspace">
+<aside class="rooms"><div class="eyebrow">ПРОСТРАНСТВА</div><button id="apartment" class="room apartment"><span>⌂</span><b>Вся квартира</b></button><div id="room-list"></div><nav class="engineering-nav" aria-labelledby="engineering-nav-title"><div class="eyebrow" id="engineering-nav-title">ИНЖЕНЕРИЯ</div><a class="room engineering-link" href="?view=panel" data-engineering="panel"><b>Электрощит</b></a><a class="room engineering-link" href="?view=wiring" data-engineering="wiring"><b>Электропроводка</b></a><a class="room engineering-link" href="?view=collector" data-engineering="collector"><b>Коллектор</b></a></nav><div class="sidebar-bottom"><span class="badge">ПРЕДВАРИТЕЛЬНО</span><p>Кухня в работе.<br>Остальные помещения — основа для проектирования.</p></div></aside>
+<main><div id="room-content"><div class="view-heading"><div><div class="eyebrow" id="room-caption">ПОМЕЩЕНИЕ 01</div><h1 id="room-title">Кухня</h1></div><div class="tabs" role="tablist"><button data-view="plan">План</button><button data-view="3d">3D</button><button data-view="elevations">Развёртки</button><button data-view="source">Данные</button></div></div>
+<div class="toolbar"><label><input type="checkbox" data-layer="furniture" checked> Мебель</label><label><input type="checkbox" data-layer="electrical" checked> Электрика</label><label><input type="checkbox" data-layer="lighting" checked> Свет</label><label><input type="checkbox" data-layer="plumbing" checked> Вода</label><button id="export" class="quiet">Экспорт SVG ↓</button><button id="export-all-pdf" class="quiet" title="Все помещения, одна стена на лист. В диалоге выберите сохранение в PDF.">Все развёртки в PDF ↓</button><button id="print-elevations" class="quiet" hidden>Печать A4 · стена на лист</button><button id="fit" class="quiet">Вписать вид</button></div>
+<div id="viewport"><div id="svg-view"></div><div id="three-view" hidden></div><div id="source-view" hidden><p>Исходные данные всего проекта. Изменения применяются после проверки.</p><textarea id="source" spellcheck="false" aria-label="JSON проекта"></textarea><button id="apply-source" class="primary">Применить данные</button></div></div>
+<div class="view-footer"><span id="view-note">Все размеры в мм · высоты от чистого пола</span><span>Нажмите на мебель или электроточку для редактирования</span></div></div>
+  <section id="engineering-content" aria-label="Инженерия" hidden>
+    <div class="engineering-view">
+      <section class="engineering-card" id="panel" aria-labelledby="panel-title">
+        <div class="panel-heading"><h1 id="panel-title">Электрощиток</h1><span>36 модулей · ввод 20 А</span></div>
+        <div class="panel-rails">
+          <div class="panel-rail" role="group" aria-label="Ряд 1">
+            <div class="panel-device input" style="--modules: 6"><strong>НАРТИС-И100-W112</strong><span>Счётчик · 6 мест по ширине</span></div>
+            <div class="panel-device input" style="--modules: 2"><strong>Вводной выключатель</strong><span>2P</span></div>
+            <div class="panel-device input" style="--modules: 2"><strong>Реле напряжения</strong><span>2 модуля</span></div>
+            <div class="panel-device input" style="--modules: 2"><strong>Общее УЗО</strong><span>30 мА</span></div>
+          </div>
+          <div class="panel-rail" role="group" aria-label="Ряд 2">
+            <div class="panel-device clearance" style="--modules: 6"><strong>Под счётчиком — пусто</strong><span>6 мест · не резерв</span></div>
+            <div class="panel-device breaker socket" style="--modules: 1"><div class="breaker-marking"><b>QF12</b><b class="breaker-rating">16 А</b></div><span class="breaker-lever" aria-hidden="true"></span><div class="breaker-label"><strong>Прихожая</strong></div></div>
+            <div class="panel-device breaker socket" style="--modules: 1"><div class="breaker-marking"><b>QF21</b><b class="breaker-rating">16 А</b></div><span class="breaker-lever" aria-hidden="true"></span><div class="breaker-label"><strong>Санузел</strong></div></div>
+            <div class="panel-device breaker socket" style="--modules: 1"><div class="breaker-marking"><b>QF42</b><b class="breaker-rating">16 А</b></div><span class="breaker-lever" aria-hidden="true"></span><div class="breaker-label"><strong>Кухня</strong></div></div>
+            <div class="panel-device breaker socket" style="--modules: 1"><div class="breaker-marking"><b>QF43</b><b class="breaker-rating">16 А</b></div><span class="breaker-lever" aria-hidden="true"></span><div class="breaker-label"><strong>Кухня</strong><span>Холодильник и ПММ</span></div></div>
+            <div class="panel-device breaker socket" style="--modules: 1"><div class="breaker-marking"><b>QF52</b><b class="breaker-rating">16 А</b></div><span class="breaker-lever" aria-hidden="true"></span><div class="breaker-label"><strong>Гостиная</strong></div></div>
+            <div class="panel-device breaker ac" style="--modules: 1"><div class="breaker-marking"><b>QF53</b><b class="breaker-rating">16 А</b></div><span class="breaker-lever" aria-hidden="true"></span><div class="breaker-label"><strong>Гостиная</strong><span>Кондиционер</span></div></div>
+          </div>
+          <div class="panel-rail" role="group" aria-label="Ряд 3">
+            <div class="panel-device breaker socket" style="--modules: 1"><div class="breaker-marking"><b>QF72</b><b class="breaker-rating">16 А</b></div><span class="breaker-lever" aria-hidden="true"></span><div class="breaker-label"><strong>Спальня</strong></div></div>
+            <div class="panel-device breaker ac" style="--modules: 1"><div class="breaker-marking"><b>QF73</b><b class="breaker-rating">16 А</b></div><span class="breaker-lever" aria-hidden="true"></span><div class="breaker-label"><strong>Спальня</strong><span>Кондиционер</span></div></div>
+            <div class="panel-device breaker socket" style="--modules: 1"><div class="breaker-marking"><b>QF62</b><b class="breaker-rating">16 А</b></div><span class="breaker-lever" aria-hidden="true"></span><div class="breaker-label"><strong>Балкон</strong><span>Отдельная линия</span></div></div><div class="panel-device reserve" style="--modules: 9"><strong>Резерв</strong><span>9 модулей</span></div>
+          </div>
+        </div>
+        <p class="panel-note">Счётчик занимает 6 мест первого ряда; 6 мест непосредственно под ним оставлены пустыми для корпуса и подключения. Свободный резерв — 9 модулей. Посадка счётчика и закрытие лицевой панели требуют проверки примеркой.</p>
+        <p class="panel-note">Первая цифра — номер помещения, вторая — номер линии. Кабели маркируются тем же номером. Общее питание помещения; кондиционеры — отдельными линиями. На кухню две линии: общая и холодильник с ПММ. Номиналы защиты требуют пересчёта.</p>
+      </section>
+      <section class="engineering-card" id="wiring" aria-labelledby="wiring-title">
+        <h1 id="wiring-title">Электропроводка</h1>
+        <p>Вся квартира · предварительные трассы</p>
+        <p class="wiring-box-key">Синий — розетки, фиолетовый — кондиционеры, оранжевый — свет, коричневый — Ethernet, зелёный — отдельная линия балкона. Кружки — электроточки; ромбы — распредкоробки и подрозетники, в которых соединяются кабели.</p>
+        <p class="wiring-box-key">Стяжка около 60 мм, напольные линии предполагаются в один слой. Свет гостиной и спальни питается от общего ввода помещения: короткий пунктир показывает внутреннюю трассу по полу, длинный — предполагаемую трассу в полости плиты. РК52 и РК72 размещены в подрозетниках под выключателями.</p>
+        <p class="wiring-box-key">До монтажа уточнить вводы и конструкцию перекрытий, зоны ванной, расстояния до газа, кабели и защиту по нагрузке. Подключение бойлера, состав плиты/духовки и конечные точки балкона пока уточняются.</p>
+        <div class="wiring-layout">
+          <div><button id="wiring-3d-toggle" class="quiet">Показать в 3D</button><p id="wiring-3d-note" hidden>Ванная и туалет: объёмные трассы с подъёмами к точкам на заданные высоты и потолком по высоте помещения. Кабели рядом показаны с небольшим разносом для читаемости; соединения — только в отмеченных точках. Остальные комнаты пока показаны схематично. Вращайте мышью, масштабируйте колесом.</p><div id="wiring-plan"></div><div id="wiring-three" hidden style="height:620px;position:relative"></div></div>
+          <fieldset class="wiring-filter">
+            <legend>Линии на плане</legend>
+            <label><input id="wiring-all" type="checkbox" checked> Все линии</label>
+            <div id="wiring-lines"></div>
+          </fieldset>
+        </div>
+      </section>
+      <section class="engineering-card" id="collector" aria-labelledby="collector-title">
+        <h1 id="collector-title">Коллектор</h1>
+        <p class="muted">В разработке</p>
+      </section>
+    </div>
+  </section>
+<div id="message" role="status"></div></main>
+<aside class="properties"><div class="eyebrow">СВОЙСТВА ПРОЕКТА</div><section id="selection"></section><details open><summary>Общие высоты <span>мм</span></summary><div id="defaults"></div><label class="check"><input id="auto-socket" type="checkbox"> Розетка под выключателем</label></details><details><summary>Размеры помещения</summary><div id="dimensions"></div></details><details><summary>Обозначения</summary><p class="legend"><b class="blue">●</b> Розетка<br><b style="color:#875636">●</b> Ethernet<br><b class="purple">●</b> Выключатель<br><b class="green">━</b> Свет / подсветка<br><b class="orange">━</b> Газовый узел<br><b style="color:#2876c5">■</b> ХВС <b style="color:#c6463c">■</b> ГВС<br>? — требует решения</p></details><p class="muted">Изменения сохраняются в этом браузере. Для переноса на другой компьютер скачайте JSON проекта.</p></aside>
+</div><script type="module" src="app.mjs"></script></body></html>

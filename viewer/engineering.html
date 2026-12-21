@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>KIMA · Щиток и коллектор</title>
+</head>
+<body>
+  <p><a href="./?view=panel">Электрощит</a> · <a href="./?view=collector">Коллектор</a></p>
+  <script>
+    const view = location.hash === '#collector' ? 'collector' : 'panel';
+    location.replace('./?view=' + view);
+  </script>
+</body>
+</html>
