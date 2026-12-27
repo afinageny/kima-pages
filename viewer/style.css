@@ -54,8 +54,9 @@
 .panel-device.socket { background: #d9eeeb; }
 .panel-device.ac { background: #dce7fa; }
 .panel-device.reserve {
-  background: repeating-linear-gradient(to right, #edf1ef 0 calc(100% / var(--modules) - 2px), #d5ddd9 calc(100% / var(--modules) - 2px) calc(100% / 9));
+  background: repeating-linear-gradient(to right, #edf1ef 0 calc(100% / var(--modules) - 2px), #d5ddd9 calc(100% / var(--modules) - 2px) calc(100% / var(--modules)));
 }
+.panel-device.reserve[style="--modules: 1"] { writing-mode: vertical-rl; rotate: 180deg; align-items: center; justify-content: center; font-size: 11px; padding: 2px; }
 .panel-note { margin: 0; font-size: 12px; }
 @media (min-width: 541px) {
   .workspace.engineering-open {
@@ -95,6 +96,8 @@
   line-height: 1.15;
 }
 .breaker-label > * { display: block; }
+.rcbo .breaker-lever { width: min(48px, 90%); }
+.rcbo .breaker-marking { font-size: clamp(8px, .95vw, 11px); }
 
 @media (max-width: 700px) {
   #panel { padding: 8px; }

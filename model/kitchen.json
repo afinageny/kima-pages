@@ -1,4 +1,5 @@
 {
+  "electricalLayoutVersion": 4,
   "units": "mm",
   "defaults": {
     "switchHeight": 1000,
@@ -15,16 +16,16 @@
     "counterHeight": 900,
     "tableHeight": 750,
     "upperCabinets": true, "upperLayoutVersion": 1,
-    "layoutVersion": 4,
+    "layoutVersion": 8,
     "entryFridge": {"width":600,"depth":680,"height":2000},
     "entryFridgeVersion": 1,
     "modules": [
       {"kind":"corner","label":"Угловая столешница / хранение","width":600},
       {"kind":"sink","label":"Мойка","width":600},
       {"kind":"prep","label":"Выдвижной модуль","width":200},
-      {"kind":"cooker","label":"Плита","width":600},
-      {"kind":"dishwasher","label":"ПММ","width":450},
-      {"kind":"drawers","label":"Ящики","width":600}
+      {"kind":"cooker","label":"Плита 45 см","width":450,"burners":3},
+      {"kind":"dishwasher","label":"ПММ 45 см","width":450},
+      {"kind":"drawers","label":"Ящики","width":500}
     ],
     "window": { "x": 120, "width": 1211, "sillHeight": 780, "height": 1350 },
     "door": { "width": 780, "height": 2100 },
@@ -33,25 +34,26 @@
   "gas": {"x":2340,"meterHeight":1430,"cabinetX":2000,"cabinetWidth":850,"windowCornerOffset":710,"wallOffset":65,"branchHeight":1600,"branchLeft":260,"branchDrop":170,"meterTurnRight":20,"meterBodyProvisional":true,"measurementVersion":3,"meterShape":"round","meterDiameter":97,"meterDepth":81,"meterCenterX":2210,"cabinet":{"enabled":true,"x":2000,"bottom":1450,"width":500,"height":900,"depth":330,"bottomPositionVersion":2,"meterCutout":{"width":160,"height":100}},"meterModel":"СГМБ-1,6","meterEnvelope":{"length":110,"width":81,"height":97}},
   "points": [
     {"id":"Р1","wall":"A","x":450,"heightKey":"plinthSocketHeight","label":"Холодильник у входа · под соседней угловой секцией","count":1},
-    {"id":"Р2","wall":"A","x":2750,"heightKey":"plinthSocketHeight","label":"Посудомойка","count":1},
+    {"id":"Р2","wall":"A","x":1300,"heightKey":"plinthSocketHeight","label":"Посудомойка","count":1},
     {"id":"Р3","wall":"A","x":700,"heightKey":"plinthSocketHeight","label":"Плита/духовка — состав уточнить","count":1},
     {"id":"Р4","wall":"A","x":1480,"height":1450,"label":"СВЧ · место после снятия верхних шкафов уточняется","count":1,"provisional":true},
-    {"id":"Р5","wall":"A","x":1700,"height":2300,"label":"Вытяжка","count":1},
-    { "id": "Р6", "wall": "A", "x": 1400, "heightKey": "apronSocketHeight", "label": "Фартук", "count": 2 },
-    { "id": "Р7", "wall": "A", "x": 2850, "heightKey": "apronSocketHeight", "label": "Фартук — проверить привязку к газу", "count": 2, "provisional": true },
-    { "id": "Р8", "wall": "B", "anchor": "windowLeft", "heightKey": "revealSocketHeight", "label": "Левый откос", "count": 1 },
-    { "id": "Р9", "wall": "B", "anchor": "windowRight", "heightKey": "revealSocketHeight", "label": "Правый откос", "count": 1 },
-    { "id": "Р10", "wall": "B", "x": 2110, "heightKey": "tvSocketHeight", "label": "ТВ справа от окна", "count": 1 },
-    { "id": "Р11", "wall": "C", "x": 1550, "height": 850, "label": "Над столом — не согласовано", "count": 2, "provisional": true },
-    { "id": "Р12", "wall": "C", "x": 450, "heightKey": "lowerSocketHeight", "label": "Нижний блок", "count": 2 },
-    { "id": "Р13", "wall": "C", "x": 2600, "heightKey": "lowerSocketHeight", "label": "Нижний блок", "count": 2 },
-    { "id": "В1", "type": "switch", "wall": "D", "x": 950, "heightKey": "switchHeight", "label": "Люстра / подсветка", "keys": 2, "socketId": "Р14" }
+    {"id":"Р5","wall":"A","x":1625,"height":2300,"label":"Вытяжка","count":1},
+    {"id":"Р6","wall":"A","x":2250,"heightKey":"apronSocketHeight","label":"Фартук · по центру шкафа газового узла · место согласовать с электриком","count":2,"provisional":true},
+    {"id":"Р7","wall":"A","x":2775,"heightKey":"apronSocketHeight","label":"Фартук · по центру крайнего шкафа","count":2,"provisional":true},
+    {"id":"Р8","wall":"B","anchor":"windowLeft","heightKey":"revealSocketHeight","label":"Левый откос","count":1},
+    {"id":"Р9","wall":"B","anchor":"windowRight","heightKey":"revealSocketHeight","label":"Правый откос","count":1},
+    {"id":"Р10","wall":"B","x":2110,"heightKey":"tvSocketHeight","label":"ТВ справа от окна","count":1},
+    {"id":"Р11","wall":"C","x":950,"anchor":"tableCenter","height":850,"label":"По центру обеденного стола","count":2,"provisional":true},
+    {"id":"Р12","wall":"C","x":450,"heightKey":"lowerSocketHeight","label":"Нижний блок","count":2},
+    {"id":"Р13","wall":"C","x":2250,"heightKey":"lowerSocketHeight","label":"Нижний блок · 800 мм от входной стены, вне полотна двери 600 мм","count":2},
+    {"id":"Р14","wall":"D","x":2080,"heightKey":"plinthSocketHeight","count":1,"label":"У плинтуса · 200 мм от угла, вне корпуса холодильника"},
+    {"id":"Р15","wall":"D","x":1530,"heightKey":"apronSocketHeight","count":1,"label":"Фартук · над столешницей справа от холодильника"}
   ],
-  "lighting": { "chandelier": { "x": 1140, "y": 1525 }, "switchId": "В1", "underCabinet": false },
+  "lighting": {"chandelier":{"x":1140,"y":1525},"switchId":"В1","underCabinet":false,"switchRoomId":"8"},
   "notes": [
     "Предварительный проект: точные привязки, газовые расстояния, кабели и защита ещё не проверены.",
     "Высота окна 1350 мм подтверждена; ширина окна, простенки и подоконник условные.",
-    "Верхние шкафы сняты с эскиза; плита и мойка переставлены по указанию пользователя; расстояние до счётчика менее целевых 800 мм. Газовые расстояния рассчитаны по условным габаритам счётчика и горелок.",
+    "Газовая плита 450 мм на три конфорки. Справа ПММ 450 мм, затем ящики 500 мм с местом для стояка. От нижнего ряда до батареи оставить минимум 100 мм. Газовые расстояния рассчитаны по условным габаритам счётчика и горелок.",
     "Цокольные розетки: проверить место для вилок и доступ через съёмную планку."
   ]
 }

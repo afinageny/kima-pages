@@ -140,13 +140,14 @@ export function wiringPlan(project, geometry) {
         text(x, y, id, 12, color, 'class="wiring-tag"') + '</g>';
     };
     let out = '';
+    let bedroomTrace='';
     if (sockets.length) {
       const route = [...approach, [entry[0], sockets[0][1]], ...sockets];
       const markers = sockets.map((position, index) => {
         if (socketIds[index] !== 'Д-Р1') return marker(position, blue, 'QF72 · розеточный блок ' + (index + 1));
         return junction(position, blue, 'РК72', 'соединения в подрозетнике под выключателем');
       }).join('');
-      out += circuit('QF72', 'Спальня', [panel[0] + 350, doorY - 160], blue, line(route, blue) + markers);
+      bedroomTrace=line(route, blue) + markers;
     }
     const acSocket = points.get('Д-Р8');
     if (acSocket) {
@@ -171,8 +172,9 @@ export function wiringPlan(project, geometry) {
         marker(wallDrop, amber, 'QF72 · спуск от полости плиты к полу', 5) +
         marker(control, amber, 'QF72 · выключатель', 6) +
         marker(lightPoint, amber, 'QF72 · люстра, две группы', 6);
-      out += circuit('QF72', 'Свет', [panel[0] + 350, doorY + 230], amber, trace);
+      bedroomTrace+=trace;
     }
+    if(bedroomTrace)out+=circuit('QF72','Спальня · свет и розетки',[panel[0]+350,doorY-160],blue,bedroomTrace);
     if (project.rooms.some(room => room.id === '6')) {
       const living = config(project, '6');
       const livingPoints = new Map(pointsFor(project, '6').map(point => [point.id, point]));
@@ -189,15 +191,15 @@ export function wiringPlan(project, geometry) {
         panel, [panel[0] + 120, panel[1] + 470 + offset],
         [passage + offset, threshold - 360], [passage + offset, threshold + 140]
       ];
+      let livingTrace='';
       const first = locate('Г-Р1');
       const rest = ['Г-Р4', 'Г-Р2', 'Г-Р5', 'Г-Р9', 'Г-Р8', 'Г-Р3', 'Г-Р7'].map(locate).filter(Boolean);
       if (first) {
         const route = [...feed(-110), first, [first[0] + 100, first[1] + 680],
           [livingOrigin[0] + 250, first[1] + 680], ...rest];
         const box = junction(first, blue, 'РК52', 'соединения в подрозетнике под выключателем');
-        out += circuit('QF52', 'Гостиная', [passage - 680, threshold + 100], blue,
-          line(route, blue) + box +
-          rest.map(position => marker(position, blue, 'QF52 · розеточный блок')).join(''));
+        livingTrace=line(route, blue) + box +
+          rest.map(position => marker(position, blue, 'QF52 · розеточный блок')).join('');
       }
       const ac = locate('Г-Р6');
       if (ac) {
@@ -213,24 +215,24 @@ export function wiringPlan(project, geometry) {
         const control = [controlPoint[0], controlPoint[1] + 125];
         const lamp = [livingOrigin[0] + chandelier.x, livingOrigin[1] + chandelier.y];
         const drop = [lamp[0], 2670];
-        out += circuit('QF52', 'Гостиная · Свет', [passage + 100, threshold + 680], amber,
-          line([...(first ? [first] : feed(-110)), control, [control[0] + 200, drop[1] + 120], [drop[0], drop[1] + 120], drop], amber, '5 4') +
+        livingTrace+=line([...(first ? [first] : feed(-110)), control, [control[0] + 200, drop[1] + 120], [drop[0], drop[1] + 120], drop], amber, '5 4') +
           line([drop, lamp], amber, '10 4') +
           marker(control, amber, 'QF52 · выключатель', 6) +
           marker(drop, amber, 'QF52 · предполагаемый спуск к полу', 5) +
-          marker(lamp, amber, 'QF52 · люстра, две группы', 6));
+          marker(lamp, amber, 'QF52 · люстра, две группы', 6);
       }
+      if(livingTrace)out+=circuit('QF52','Гостиная · свет и розетки',[passage-680,threshold+100],blue,livingTrace);
     }
     const {circuits, network} = additionalWiring(project, panel);
     const styles = {
       sockets: [blue, ''], light: [amber, '3 4'],
       network: ['#805539', '2 4'], balcony: ['#4d8757', '5 4']
     };
-    for (const {id, kind, name, paths, terminals} of circuits) {
+    for (const {id, kind, name, paths, terminals, paths3d, lightStart} of circuits) {
       const [color, dash] = styles[kind];
       const last = terminals.at(-1).position;
       out += circuit(id, name, [last[0] + 90, last[1] + 100], color,
-        paths.map(path => line(path, color, dash)).join('') +
+        paths.map((path,i) => paths3d?.[i]?.kind==='light'||i>=lightStart ? line(path, amber, '3 4') : line(path, color, dash)).join('') +
         terminals.map(point => point.junction ? junction(point.position, color, point.junction, point.label) : marker(point.position, color,
           [point.id, point.label, point.height === undefined ? null : '+' + point.height + ' мм',
             point.provisional ? 'предварительно' : null].filter(Boolean).join(' · '))).join(''));
@@ -325,7 +327,7 @@ export function roomPlan(project,id,layers,selected){
   }
   if(layers.furniture)for(const f of furnitureFor(c)){
     if(f.z>0&&f.kind!=='bidet-shower'&&f.id!=='toilet-washbasin')continue;const[x,y]=xy(f.x,f.y+f.d),sel=selected===f.id;
-    out+=`<g data-module="${f.id}">${rect(x,y,f.w*s,f.d*s,sel?'#b8d1ad':f.color)}${text(x+f.w*s/2,y+f.d*s/2,f.name,11,'#52604c','text-anchor="middle"')}`;
+    out+=`<g data-module="${f.id}">${rect(x,y,f.w*s,f.d*s,sel?'#b8d1ad':f.color)}${text(x+f.w*s/2,y+f.d*s/2,f.kind==='cooker'?'':f.kind==='pullout'?f.d+' мм':f.name,11,'#52604c','text-anchor="middle"')}`;
     if(f.openWidth){
       out+=rect(x+f.w*s,y,(f.openWidth-f.w)*s,f.d*s,'none','stroke-dasharray="5 4"');
       out+=text(x+(f.w+f.openWidth)*s/2,y+16,'Диван разложен',10,'#728677','text-anchor="middle"');
@@ -417,7 +419,7 @@ export function elevations(project,id,layers,selected,{wall:singleWall}={}){
     : id==='9'
       ? ['А · Вход с гостиной','Б · Остекление со стороны улицы','В · Боковая стена','Г · Окно спальни']
     : id==='8'
-      ? ['А · Выключатели санузлов','Б · Шкаф-купе в нишах','В · Стена','Г · Шкаф у входа']
+      ? ['А · Выключатели санузлов','Б · Шкаф-купе в нишах','В · Выключатель кухни справа от входа','Г · Шкаф у входа']
     : id==='7'
       ? ['А · Вход в спальню','Б · Окно и рабочие столы','В · Кровать и тумбочки','Г · Шкаф и полки']
     : id==='6'
@@ -451,7 +453,7 @@ export function elevations(project,id,layers,selected,{wall:singleWall}={}){
           for(const leg of [u+55,u+fw-90])out+=rect(x+leg*s,top+32*s,35*s,(f.h-32)*s,f.color);
           continue;
         }
-        out+=`<g data-module="${f.id}">${rect(x+u*s,z(f.z+f.h),fw*s,f.h*s,selected===f.id?'#b8d1ad':f.color,f.kind==='gas-cabinet'?'fill-opacity=".2" stroke-dasharray="5 3"':f.kind==='low-voltage-panel'?'fill-opacity=".32"':f.kind==='mirror-door'?'fill-opacity=".64"':'')}${text(x+(u+fw/2)*s,z(f.z+f.h/2),f.kind==='gas-cabinet'?'Газовый шкаф · 500 × 900*':f.name,10,'#53664b','text-anchor="middle"')}</g>`;
+        out+=`<g data-module="${f.id}">${rect(x+u*s,z(f.z+f.h),fw*s,f.h*s,selected===f.id?'#b8d1ad':f.color,f.kind==='gas-cabinet'?'fill-opacity=".2" stroke-dasharray="5 3"':f.kind==='low-voltage-panel'?'fill-opacity=".32"':f.kind==='mirror-door'?'fill-opacity=".64"':'')}${text(x+(u+fw/2)*s,z(f.z+f.h/2),f.kind==='gas-cabinet'?'Газовый шкаф · 500 × 900*':f.kind==='pullout'||f.kind==='prep'?String(fw):f.name,10,'#53664b','text-anchor="middle"')}</g>`;
         if(f.kind==='gas-cabinet'){
           const cut=meterCutout(c);
           if(cut)out+=rect(x+cut.x*s,z(f.z+cut.height),cut.width*s,cut.height*s,'#f9faf6','data-cutout="meter"');
@@ -489,6 +491,12 @@ export function elevations(project,id,layers,selected,{wall:singleWall}={}){
     }
     if(id==='1'&&wall==='D'){const d=c.furniture.door;out+=text(x+d.width*s/2,z(d.height/2),'Вход',13,'#7d8575','text-anchor="middle"');}
     if(id==='1'&&wall==='A'){
+      if(layers.furniture){
+        const radiator=furnitureFor(c).find(item=>item.kind==='radiator');
+        const end=c.furniture.modules.reduce((sum,m)=>sum+m.width,0);
+        const gap=radiator.y-end;
+        out+=text(x,z(0)+50,'От нижнего ряда до батареи '+gap+' мм · минимум 100 мм',12,gap<100?'#b64236':'#52604c');
+      }
       for(const path of gasPaths(c))out+='<polyline points="'+path.map(([u,h])=>(x+u*s)+','+z(h)).join(' ')+'" fill="none" stroke="#c59440" stroke-width="5"/>';
       const meter=gasMeter(c);
       out+='<circle data-gas-meter="round" cx="'+(x+meter.center*s)+'" cy="'+z(meter.height)+'" r="'+(meter.diameter*s/2)+'" fill="#e6dfcf" stroke="#a76908"><title>Газовый счётчик · размер условный</title></circle>';
@@ -513,7 +521,7 @@ export function elevations(project,id,layers,selected,{wall:singleWall}={}){
         out+=elevationPoint(inset+p.x*s,z(p.height),p,p.id===selected);
       }
     }
-    out+=text(x,z(0)+28,`${ww} мм · пол 0`,12);if(id==='1'&&wall==='D')out+=text(x,z(0)+53,'Выключатель слева при входе = справа на этом виде.',11);
+    out+=text(x,z(0)+28,`${ww} мм · пол 0`,12);if(id==='1'&&wall==='D')out+=text(x,z(0)+53,'Выключатель — в коридоре справа от входа в кухню.',11);
   }
   return out+tail;
 }

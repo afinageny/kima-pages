@@ -2,6 +2,7 @@ import {measuredKitchenGas,seedKitchenLayout,seedGasCabinet} from '../scripts/re
 import {seedRoomFurniture,seedRoomConnections} from './room-furniture.mjs';
 import {seedWater} from './plumbing.mjs';
 import {seedBathroom} from './bathroom.mjs';
+import {seedKitchenElectrical} from './kitchen-electrical.mjs';
 import {apartmentDoors,hallOrigin,hallOutline,roomWindow} from './floor-layout.mjs';
 
 function seedHallLight(hall) {
@@ -168,6 +169,8 @@ export function seedToilet(project) {
   seedRoomConnections(project);
   const kitchen=project.rooms.find(room=>room.id==='1')?.model;
   if(kitchen){kitchen.gas=measuredKitchenGas(kitchen);seedKitchenLayout(kitchen);seedGasCabinet(kitchen);}
+  for(const variant of Object.values(project.kitchenVariants?.models??{}))seedKitchenLayout(variant);
+  seedKitchenElectrical(project);
   const window=kitchen?.furniture.window;
   if(window?.x===450&&window.width===1350){
     window.x=120;

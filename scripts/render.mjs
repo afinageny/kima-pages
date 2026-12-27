@@ -33,10 +33,17 @@ export function upperKitchenCabinets(c){
   if(c.furniture.upperCabinets===false)return [];
   const gas=gasCabinet(c),out=[];
   for(const m of kitchenModules(c)){
-    if(['fridge','cooker'].includes(m.kind))continue;
-    let ranges=[[m.start,m.start+m.width]];
+    if(['fridge','cooker','pullout'].includes(m.kind))continue;
+    const next=c.furniture.modules[m.index+1];
+    const extension=m.kind==='drawers'&&!next&&c.furniture.layoutVersion>=8
+      ? Math.max(0,c.room.length-m.start-m.width)
+      : m.kind==='dishwasher'&&next?.kind==='pullout'?next.width:0;
+    let ranges=[[m.start,m.start+m.width+extension]];
     if(gas)ranges=ranges.flatMap(([a,b])=>[[a,Math.min(b,gas.x)],[Math.max(a,gas.x+gas.width),b]]).filter(([a,b])=>b-a>=100);
-    for(const [a,b] of ranges)out.push({x:a,width:b-a,bottom:1450,height:900,depth:330});
+    for(const [a,b] of ranges){
+      if(b===gas?.x&&b-a<=150)continue;
+      out.push({x:a,width:b-a,bottom:1450,height:900,depth:330});
+    }
   }
   return out;
 }
@@ -54,6 +61,11 @@ export function kitchenModules(c) {
 export function cookerBurners(c) {
   const cooker=kitchenModules(c).find(module=>module.kind==='cooker');
   if(!cooker)return [];
+  if(cooker.burners===3){
+    return [[160,.28,65],[420,.28,80],[290,.74,55]].map(([x,fraction,radius])=>({
+      x,y:cooker.start+cooker.width*fraction,z:c.furniture.counterHeight+5,radius
+    }));
+  }
   return [.25,.7].flatMap(x=>[.25,.7].map(y=>({x:600*x,y:cooker.start+cooker.width*y,z:c.furniture.counterHeight+5,radius:70})));
 }
 export function cookerMeterClearance(c) {
@@ -66,12 +78,57 @@ export function cookerMeterClearance(c) {
   }));
 }
 export function seedKitchenLayout(c) {
-  if(c.furniture.layoutVersion===4)return;
+  if(c.furniture.layoutVersion>=8)return;
+  if(c.furniture.layoutVersion!==7)seedWindowDishwasher(c);
+  const modules=c.furniture.modules;
+  const i=modules.findIndex(m=>m.kind==='dishwasher');
+  const drawers=modules[i-1],pullout=modules[i+1];
+  if(drawers?.kind==='drawers'&&pullout?.kind==='pullout'){
+    modules.splice(i-1,3,modules[i],drawers);
+    drawers.width=Math.min(drawers.width,500);
+    const outlet=c.points.find(p=>p.id==='Р2'&&p.wall==='A'&&p.x===1925);
+    if(outlet)outlet.x=1300;
+  }
+  c.furniture.layoutVersion=8;
+}
+function seedWindowDishwasher(c){
+  if(c.furniture.layoutVersion!==6)seedNarrowCooker(c);
+  const modules=c.furniture.modules;
+  const i=modules.findIndex(m=>m.kind==='dishwasher');
+  if(modules[i-1]?.kind==='pullout'&&modules[i+1]?.kind==='drawers'){
+    [modules[i-1],modules[i+1]]=[modules[i+1],modules[i-1]];
+    const drawers=kitchenModules(c)[i-1];
+    const outlet=c.points.find(p=>p.id==='Р2'&&p.wall==='A');
+    if(outlet&&outlet.x===drawers.start+modules[i+1].width+modules[i].width+300)outlet.x=drawers.start+75;
+  }
+  c.furniture.layoutVersion=7;
+}
+function seedNarrowCooker(c){
+  const dishwasher=c.furniture.modules.find(m=>m.kind==='dishwasher');
+  if(dishwasher?.width===450&&dishwasher.label==='ПММ')dishwasher.label='ПММ 45 см';
+  if(c.furniture.layoutVersion===5){
+    const pullout=c.furniture.modules.find(m=>m.kind==='pullout');
+    if(pullout?.label==='15')pullout.label='Выдвижная секция';
+    c.furniture.layoutVersion=6;
+    return;
+  }
+  if(c.furniture.layoutVersion!==4)seedPreviousKitchenLayout(c);
+  const cooker=kitchenModules(c).find(m=>m.kind==='cooker');
+  if(!cooker)return;
+  const module=c.furniture.modules[cooker.index];
+  const spare=cooker.width-450;
+  Object.assign(module,{width:450,burners:3,label:'Плита 45 см'});
+  if(spare>=100)c.furniture.modules.splice(cooker.index+1,0,{kind:'pullout',label:'Выдвижная секция',width:spare});
+  const hood=c.points.find(p=>p.id==='Р5');
+  if(hood?.wall==='A'&&hood.x===cooker.start+cooker.width/2)hood.x=cooker.start+module.width/2;
+  c.furniture.layoutVersion=6;
+}
+function seedPreviousKitchenLayout(c) {
   if(!c.furniture.modules.some(module=>module.kind==='prep')){
     const spare=c.room.length-c.furniture.modules.reduce((sum,module)=>sum+module.width,0);
     if(spare>=100)c.furniture.modules.push({kind:'prep',label:'Выдвижной модуль',width:Math.min(200,spare)});
   }
-  const order=['corner','fridge','sink','prep','cooker','dishwasher','drawers'];
+  const order=['corner','fridge','sink','prep','cooker','pullout','dishwasher','drawers'];
   c.furniture.modules.sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind));
   c.furniture.upperCabinets=false;
   c.furniture.layoutVersion=4;
@@ -123,10 +180,11 @@ export function resolvedPoints(c) {
   const out = c.points.map(p => ({...p,
     x: p.type==='switch'&&Number.isFinite(p.doorTrimEdge)
       ? p.doorTrimEdge+(p.doorTrimSide===-1?-1:1)*(c.defaults.switchDoorOffset??150)
+      : p.anchor === 'tableCenter' ? c.furniture.table.x+c.furniture.table.width/2
       : p.anchor === 'windowLeft' ? c.furniture.window.x : p.anchor === 'windowRight' ? c.furniture.window.x + c.furniture.window.width : p.x,
     height: p.height ?? c.defaults[p.heightKey]
   }));
-  if (c.defaults.socketUnderSwitch) for (const p of out.filter(p => p.type === 'switch')) {
+  if (c.defaults.socketUnderSwitch) for (const p of out.filter(p => p.type === 'switch' && p.socketUnderSwitch!==false)) {
     if (!out.some(q => q.id === p.socketId)) out.push({id:p.socketId ?? `${p.id}-Р`, wall:p.wall,x:p.x,...(p.segment?{segment:p.segment}:{}),height:c.defaults.lowerSocketHeight,count:1,label:`Под выключателем ${p.id}`});
   }
   return out;
@@ -202,7 +260,7 @@ export function render(c) {
     text(x,y-70,name,18);rect(x,y,w*s,c.room.height*s,'#f8f6f1');
     if(id==='A'){
       let a=0;
-      for(const m of c.furniture.modules){box(a,0,m.width,m.kind==='fridge'?2000:c.furniture.counterHeight,m.kind==='fridge'?'#dce3e7':'#e1e6db',m.label);a+=m.width;}
+      for(const m of c.furniture.modules){box(a,0,m.width,m.kind==='fridge'?2000:c.furniture.counterHeight,m.kind==='fridge'?'#dce3e7':'#e1e6db',m.width<300?String(m.width):m.label);a+=m.width;}
       for(const upper of upperKitchenCabinets(c))box(upper.x,upper.bottom,upper.width,upper.height,'#e1e6db','Шкаф');
       const cabinet=gasCabinet(c);
       if(cabinet){
@@ -235,7 +293,7 @@ export function render(c) {
     out.push(elevationDimensions(wallPoints,{x,y,width:w,height:c.room.height,scale:s}));
     for(const p of wallPoints) dot(x+p.x*s,z(p.height),p,w);
     text(x,z(0)+30,`Пол 0 · ширина стены ${w} · высота ${c.room.height}`,13,'#697580');
-    const descriptions={A:['Р1 — под соседним шкафом, не под холодильником.','Р1–Р3 — зона цоколя; Р4 — СВЧ; Р5 — вытяжка.','Р6/Р7 — фартук. Газовый узел и шкаф условные.'],B:['Р8/Р9 — откосы; Р10 — справа от окна под ТВ.','Реальные ширина окна, простенки и отметка подоконника','не измерены; их можно изменить в model/kitchen.json.'],C:['Р11 над столом — необязательное предложение.','Р12/Р13 — нижние блоки, общая высота из параметров.'],D:['В1 — две клавиши: люстра и подсветка.','Р14 создаётся автоматически под выключателем.','Это слева при входе, справа от двери на данном виде.']};
+    const descriptions={A:['Р1 — под соседним шкафом, не под холодильником.','Р1–Р3 — зона цоколя; Р4 — СВЧ; Р5 — вытяжка.','Р6 — место у газа согласовать; Р7 — центр шкафа.'],B:['Р8/Р9 — откосы; Р10 — справа от окна под ТВ.','Реальные ширина окна, простенки и отметка подоконника','не измерены; их можно изменить в model/kitchen.json.'],C:['Р11 над столом — необязательное предложение.','Р13 — 800 мм от входа, за полотном двери 600 мм.'],D:['В1 перенесён в коридор справа от входа в кухню.','Р14 — у плинтуса, 200 мм от угла; вне холодильника.','Р15 — над столешницей справа от холодильника.']};
     descriptions[id].forEach((t,i)=>text(x,z(0)+65+i*23,t,14));
   }
   text(55,1390,'Потолок и управление светом',20);

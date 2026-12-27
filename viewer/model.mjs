@@ -106,7 +106,11 @@ function roomFurnishings(c){
   if(!c.furniture.modules.length)return [];
   const o=[],add=(id,name,x,y,z,w,d,h,color,kind='cabinet')=>o.push({id,name,x,y,z,w,d,h,color,kind});
   let y=0;for(const [i,m]of c.furniture.modules.entries()){
-    const fridge=m.kind==='fridge';add('module-'+i,m.label,0,y,0,fridge?680:600,m.width,fridge?2000:c.furniture.counterHeight,fridge?'#ced8dd':m.kind==='cooker'?'#bfc9ce':'#ced8c2',m.kind);y+=m.width;
+    const fridge=m.kind==='fridge';
+    const setback=m.kind==='drawers'&&y<=c.gas.x&&c.gas.x<y+m.width?100:0;
+    add('module-'+i,m.label,setback,y,0,fridge?680:600-setback,m.width,fridge?2000:c.furniture.counterHeight,fridge?'#ced8dd':m.kind==='cooker'?'#bfc9ce':'#ced8c2',m.kind);
+    if(setback)o.at(-1).wall='A';
+    y+=m.width;
   }
   const fridge=c.furniture.standaloneFridge;
   if(fridge)o.push({id:'standalone-fridge',name:'Холодильник · вариант 2',kind:'fridge',wall:'C',

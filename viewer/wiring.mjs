@@ -57,7 +57,7 @@ export function additionalWiring(project, panel) {
   const hallBox = find('8', 'П-Р1') ?? hallSockets[0];
   const hallRailY = 680;
   const hallSocketXs = hallSockets.map(point => point.position[0]);
-  add('QF12', 'sockets', 'Прихожая · розетки', hallBox ? [
+  add('QF12', 'sockets', 'Прихожая · свет и розетки', hallBox ? [
     chain(lane(panel, hallBox.position[0], 610), [hallBox]),
     [[hallBox.position[0], Math.min(hallBox.position[1], hallRailY)],
       [hallBox.position[0], Math.max(hallBox.position[1], hallRailY)]],
@@ -70,19 +70,19 @@ export function additionalWiring(project, panel) {
   const hallLights = hall?.lights ?? [];
   const bathroomControl = find('8', 'СУ-В1');
   const toiletControl = find('8', 'СУ-В2');
-  const lighting = (feed, control, fixtures, onward = []) => {
-    if (!control || !fixtures.length) return [];
-    return [chain(feed, [control]), chain([control.position, ...onward], fixtures)];
-  };
+  function addLighting(id,control,lights,extraPaths=[],extraPoints=[]) {
+    const circuit=circuits.find(c=>c.id===id);
+    if(!circuit||!control||!lights.length)return;
+    const box=circuit.terminals.find(t=>t.junction);
+    circuit.lightStart=circuit.paths.length;
+    circuit.paths.push(connect(box.position,control.position),chain([control.position],lights),...extraPaths);
+    circuit.terminals.push(control,...lights,...extraPoints);
+  }
   const bathroomLights = [...(data.get('3')?.lights ?? []), ...(
     data.get('3')?.points.filter(point => point.type === 'wire') ?? []
   )];
   const toiletLights = data.get('2')?.lights ?? [];
-  const hallPaths = hallControl
-    ? lighting(lane(panel, hallControl.position[0], 990), hallControl, hallLights)
-    : [];
-  add('QF11', 'light', 'Прихожая · свет', hallPaths,
-    hallPaths.length ? [hallControl, ...hallLights] : []);
+  addLighting('QF12',hallControl,hallLights);
 
   for (const [roomId, door, id, control, lights, title] of [
     ['3','bathroom','QF21',bathroomControl,bathroomLights,'Ванная'],
@@ -151,22 +151,19 @@ export function additionalWiring(project, panel) {
     sanitary.paths3d.push(...toilet.paths3d);
     sanitary.paths=sanitary.paths3d.map(path=>path.points.map(([x,y])=>[x,y]));
     sanitary.terminals.push(...toilet.terminals);
-    sanitary.name='Санузел';
+    sanitary.name='Санузел · свет и розетки · дифавтомат 2P 16 А / 10 мА';
   }
 
   const kitchen = data.get('1');
   if (kitchen) {
-    const control = find('1', kitchen.c.lighting.switchId) ?? kitchen.points.find(point => point.type === 'switch');
+    const control = find(kitchen.c.lighting.switchRoomId??'1', kitchen.c.lighting.switchId) ?? kitchen.points.find(point => point.type === 'switch');
     const lights = [...kitchen.lights];
     const underCabinet = kitchen.c.lighting.underCabinet;
     const strip = {position: kitchen.locate([600, 600]), label: 'Подсветка столешницы'};
-    const paths = lighting(kitchenFeed(2470, 910), control, lights);
+    const paths = [];
     if (control && underCabinet) {
       paths.push(connect(control.position, strip.position), [strip.position, kitchen.locate([600, 1650])]);
     }
-    add('QF41', 'light', 'Кухня · свет', paths,
-      paths.length ? [control, ...lights, ...(underCabinet ? [strip] : [])] : []);
-
     const appliances = sockets('1').filter(point => ['Р1', 'Р2'].includes(point.id));
     const points = sockets('1').filter(point => !appliances.includes(point));
     add('QF43', 'sockets', 'Кухня · холодильник и посудомойка', appliances.length ? [
@@ -187,21 +184,10 @@ export function additionalWiring(project, panel) {
       return [connect(entry.at(-1), [x, railY]), rail,
         ...terminals.map(p => [[x, p.position[1]], p.position])];
     };
-    add('QF42', 'sockets', 'Кухня · розетки', points.length ? [
+    add('QF42', 'sockets', 'Кухня · свет и розетки', points.length ? [
       entry, ...kitchenBranch(left + 260, leftSide), ...kitchenBranch(right - 210, rightSide)
     ] : [], points.map(point => point === kitchenBox ? {...point, junction: 'РК42'} : point));
-  }
-
-  for (const [targetId, branchIds] of [['QF12',['QF11']],['QF42',['QF41']]]) {
-    const target=circuits.find(c=>c.id===targetId); if(!target) continue;
-    const box=target.terminals.find(p=>p.junction)??target.terminals[0];
-    for(const id of branchIds) {
-      const index=circuits.findIndex(c=>c.id===id); if(index<0) continue;
-      const branch=circuits.splice(index,1)[0];
-      branch.paths[0]=id==='QF43'?chain([box.position],branch.terminals):connect(box.position,branch.terminals[0].position);
-      target.paths.push(...branch.paths); target.terminals.push(...branch.terminals);
-    }
-    target.name=targetId==='QF12'?'Прихожая':'Кухня';
+    addLighting('QF42',control,lights,paths,underCabinet?[strip]:[]);
   }
 
   const livingDoor = doorCenter('living-room');

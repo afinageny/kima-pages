@@ -193,7 +193,7 @@ function renderWiring() {
   const circuits = [...wiringCanvas.querySelectorAll('.wiring-circuit')];
   circuits.sort((a, b) => a.dataset.circuit.localeCompare(b.dataset.circuit));
   const rooms = [...project.rooms].sort((a, b) => roomNumber(a.id) - roomNumber(b.id));
-  const groups = new Map(rooms.map(room => [roomNumber(room.id), {title: room.name, labels: []}]));
+  const groups = new Map(rooms.map(room => [roomNumber(room.id), {title: room.id==='3'?'Санузел':room.name, labels: []}]));
   for (const circuit of circuits) {
     const id = circuit.dataset.circuit;
     // QF uses the room number from the panel. Ethernet uses the room prefix.

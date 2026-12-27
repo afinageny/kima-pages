@@ -38,6 +38,8 @@ export function initializeKitchenVariants(project){
   if(fridge)Object.assign(fridge,{kind:'cabinet',label:'Рабочая столешница / хранение'});
   second.furniture.standaloneFridge={width:680,depth:650,height:2000,windowGap:100};
   second.furniture.table.x=1150;
+  const dining=second.points.find(p=>p.anchor==='tableCenter');
+  if(dining)dining.x=second.furniture.table.x+second.furniture.table.width/2;
   const outlet=second.points.find(point=>point.id==='Р1');
   if(outlet){
     Object.assign(outlet,{wall:'C',x:850,heightKey:'lowerSocketHeight',label:'Холодильник у окна · рядом с корпусом'});
