@@ -1,12 +1,12 @@
 {
-  "electricalLayoutVersion": 4,
+  "electricalLayoutVersion": 5,
   "units": "mm",
   "defaults": {
     "switchHeight": 1000,
     "switchDoorOffset": 150,
     "lowerSocketHeight": 200,
     "plinthSocketHeight": 80,
-    "apronSocketHeight": 1100,
+    "apronSocketOffset": 450,
     "revealSocketHeight": 1100,
     "tvSocketHeight": 1350,
     "socketUnderSwitch": true
@@ -38,8 +38,8 @@
     {"id":"Р3","wall":"A","x":700,"heightKey":"plinthSocketHeight","label":"Плита/духовка — состав уточнить","count":1},
     {"id":"Р4","wall":"A","x":1480,"height":1450,"label":"СВЧ · место после снятия верхних шкафов уточняется","count":1,"provisional":true},
     {"id":"Р5","wall":"A","x":1625,"height":2300,"label":"Вытяжка","count":1},
-    {"id":"Р6","wall":"A","x":2250,"heightKey":"apronSocketHeight","label":"Фартук · по центру шкафа газового узла · место согласовать с электриком","count":2,"provisional":true},
-    {"id":"Р7","wall":"A","x":2775,"heightKey":"apronSocketHeight","label":"Фартук · по центру крайнего шкафа","count":2,"provisional":true},
+    {"id":"Р6","wall":"A","x":2250,"heightKey":"apronSocketOffset","label":"Фартук · по центру шкафа газового узла · место согласовать с электриком","count":2,"provisional":true},
+    {"id":"Р7","wall":"A","x":2775,"heightKey":"apronSocketOffset","label":"Фартук · по центру крайнего шкафа","count":2,"provisional":true},
     {"id":"Р8","wall":"B","anchor":"windowLeft","heightKey":"revealSocketHeight","label":"Левый откос","count":1},
     {"id":"Р9","wall":"B","anchor":"windowRight","heightKey":"revealSocketHeight","label":"Правый откос","count":1},
     {"id":"Р10","wall":"B","x":2110,"heightKey":"tvSocketHeight","label":"ТВ справа от окна","count":1},
@@ -47,7 +47,7 @@
     {"id":"Р12","wall":"C","x":450,"heightKey":"lowerSocketHeight","label":"Нижний блок","count":2},
     {"id":"Р13","wall":"C","x":2250,"heightKey":"lowerSocketHeight","label":"Нижний блок · 800 мм от входной стены, вне полотна двери 600 мм","count":2},
     {"id":"Р14","wall":"D","x":2080,"heightKey":"plinthSocketHeight","count":1,"label":"У плинтуса · 200 мм от угла, вне корпуса холодильника"},
-    {"id":"Р15","wall":"D","x":1530,"heightKey":"apronSocketHeight","count":1,"label":"Фартук · над столешницей справа от холодильника"}
+    {"id":"Р15","wall":"D","x":1530,"heightKey":"apronSocketOffset","count":1,"label":"Фартук · над столешницей справа от холодильника"}
   ],
   "lighting": {"chandelier":{"x":1140,"y":1525},"switchId":"В1","underCabinet":false,"switchRoomId":"8"},
   "notes": [

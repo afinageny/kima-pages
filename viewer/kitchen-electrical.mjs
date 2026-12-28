@@ -3,7 +3,18 @@ import {apartmentDoors,hallOrigin,hallOutline} from './floor-layout.mjs';
 
 // One-time migration, also applied to saved browser projects and inactive variants.
 export function seedKitchenElectricalModel(model) {
-  if(model.electricalLayoutVersion>=4)return;
+  if(model.electricalLayoutVersion>=5)return;
+  if(!(model.electricalLayoutVersion>=4))seedDiningOutlet(model);
+  model.defaults.apronSocketOffset??=450;
+  for(const point of model.points){
+    if(!['Р6','Р7','Р15'].includes(point.id))continue;
+    point.heightKey='apronSocketOffset';
+    delete point.height;
+  }
+  model.electricalLayoutVersion=5;
+}
+
+function seedDiningOutlet(model){
   if(!(model.electricalLayoutVersion>=2))seedFridgeOutlet(model);
   const dining=model.points.find(p=>p.id==='Р11'&&p.wall==='C');
   if(dining){
@@ -47,6 +58,7 @@ export function seedKitchenElectrical(project) {
   const kitchen=project.rooms.find(r=>r.id==='1')?.model;
   const hall=project.rooms.find(r=>r.id==='8')?.model;
   if(!kitchen||!hall)return;
+  project.defaults.apronSocketOffset??=450;
   seedKitchenElectricalModel(kitchen);
   for(const model of Object.values(project.kitchenVariants?.models??{}))seedKitchenElectricalModel(model);
   if(project.kitchenElectricalVersion===2)return;

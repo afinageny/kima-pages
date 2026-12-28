@@ -172,7 +172,7 @@ export function gasPaths(c) {
 }
 export const fields = {
   switchHeight: 'Выключатели', switchDoorOffset: 'От наличника до центра выключателя', lowerSocketHeight: 'Нижние розетки',
-  plinthSocketHeight: 'Розетки в цоколе', apronSocketHeight: 'Фартук / над столом',
+  plinthSocketHeight: 'Розетки в цоколе', apronSocketOffset: 'Фартук · от столешницы до центра',
   revealSocketHeight: 'Розетки в откосах', tvSocketHeight: 'Розетка ТВ'
 };
 const esc = x => String(x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
@@ -182,7 +182,7 @@ export function resolvedPoints(c) {
       ? p.doorTrimEdge+(p.doorTrimSide===-1?-1:1)*(c.defaults.switchDoorOffset??150)
       : p.anchor === 'tableCenter' ? c.furniture.table.x+c.furniture.table.width/2
       : p.anchor === 'windowLeft' ? c.furniture.window.x : p.anchor === 'windowRight' ? c.furniture.window.x + c.furniture.window.width : p.x,
-    height: p.height ?? c.defaults[p.heightKey]
+    height: p.height ?? (p.heightKey==='apronSocketOffset' ? c.furniture.counterHeight+c.defaults.apronSocketOffset : c.defaults[p.heightKey])
   }));
   if (c.defaults.socketUnderSwitch) for (const p of out.filter(p => p.type === 'switch' && p.socketUnderSwitch!==false)) {
     if (!out.some(q => q.id === p.socketId)) out.push({id:p.socketId ?? `${p.id}-Р`, wall:p.wall,x:p.x,...(p.segment?{segment:p.segment}:{}),height:c.defaults.lowerSocketHeight,count:1,label:`Под выключателем ${p.id}`});
